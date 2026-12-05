@@ -17,7 +17,7 @@ PS4Guard is licensed under the **GNU General Public License v3.0 (GPL-3.0)** (se
 
 ## License Texts (Embedded MIT Components)
 
-### QR Code generator library (C) — MIT License
+### QR Code generator library (C) - MIT License
 Copyright (c) Project Nayuki. (MIT License)
 https://www.nayuki.io/page/qr-code-generator-library
 

@@ -1049,7 +1049,7 @@ void FbUi::render(const CompanionStatus& st,
                     st.binloader_enabled ? kSuccessBorder : kDangerBorder,
                     st.binloader_enabled ? kSuccessLight : kDangerLight);
 
-    // Left Card 2: Smart Guidance / Live Feedback Card
+    // Left Card 2: Status / feedback card
     const int info_y = ly + status_h + 24;
     const int info_h = 276;
     auto draw_feedback_card = [&](StatusKind kind, std::uint32_t bg, std::uint32_t bd,
@@ -1185,7 +1185,7 @@ void FbUi::render(const CompanionStatus& st,
                            false);
     }
 
-    // Bottom Sleek Footer Action Bar
+    // Footer action bar
     const int footer_y = kHeight - 102;
     fill_rect(0, footer_y, kWidth, 102, kBarBg);
     fill_rect(0, footer_y, kWidth, 1, kBorder);

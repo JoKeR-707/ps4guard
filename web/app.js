@@ -332,7 +332,7 @@
       toggle_allow_label: 'Allow',
       invalid_tid: 'Invalid Title ID format',
       save_now_btn: 'Save Now',
-      pending_apps_saving: 'Batching changes — saving in a moment...',
+      pending_apps_saving: 'Batching changes, saving shortly...',
       about_title: 'About PS4Guard',
       about_desc: 'Open-source (GNU GPLv3) parental control, playtime manager, and app filter for PS4.',
       about_github: 'GitHub Repository',
@@ -769,7 +769,7 @@
     $('lock-timer-section').classList.toggle('hidden', isLocked);
     $('lock-timer-active').classList.toggle('hidden', !hasLockTimer);
 
-    // Render calm H/M time snapshot
+    // Render H/M time counters
     renderTimersSnapshot();
   }
 
@@ -1338,7 +1338,7 @@
 
   function startPolling() {
     stopPolling();
-    // Calm 10-second polling (hours & minutes display; zero 1-second visual jitter).
+    // Poll status every 10 seconds while the tab is visible.
     state.pollTimer = setInterval(() => {
       if (document.visibilityState === 'visible' && state.token) {
         refreshStatusOnly();

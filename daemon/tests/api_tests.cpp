@@ -618,7 +618,7 @@ void test_notifications_settings_diff_pin_and_test_endpoint() {
                 "Test notification respects language=en override");
     expect_true(h.hal.notifications.size() == 2, "Both test notifications dispatched");
 
-    // 3. Bonus & App timer dispatch smart notifications with real game name.
+    // 3. Bonus & App timer dispatch notifications with real game name.
     h.hal.notifications.clear();
     expect_true(h.router
                     .handle(h.make_req("POST", "/api/v1/users/200/bonus", tok, R"({"seconds":900})"))

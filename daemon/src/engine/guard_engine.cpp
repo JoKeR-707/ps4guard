@@ -503,8 +503,8 @@ std::pair<std::string, std::string> GuardEngine::send_test_notification(
     const bool is_ar = resolve_notify_arabic(policy_.notifications, override_lang);
     const std::string lang_str = is_ar ? "ar" : "en";
     const std::string msg = is_ar
-                                ? "PS4Guard: إشعار تجريبي — النظام يعمل بنجاح"
-                                : "PS4Guard: Test notification — System is working properly";
+                                ? "PS4Guard: إشعار تجريبي - النظام يعمل بنجاح"
+                                : "PS4Guard: Test notification - System is working properly";
     hal_.show_notification(msg);
     return {lang_str, msg};
 }

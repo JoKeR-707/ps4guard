@@ -908,7 +908,7 @@ html, body {
   line-height: 1;
 }
 
-/* ---------- Smart PS4 Notifications Panel ---------- */
+/* ---------- PS4 Notifications Panel ---------- */
 .segmented.three-col {
   grid-template-columns: repeat(3, 1fr);
 }
