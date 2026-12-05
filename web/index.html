@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>PS4Guard</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <!-- First-Run Onboarding Wizard (Shown only on fresh unconfigured PS4) -->
+  <section id="setup-screen" class="auth-screen hidden">
+    <div class="auth-card setup-card">
+      <img src="/icon.svg" alt="PS4Guard" class="auth-logo">
+      <h1 data-i18n="setup_welcome">إعداد PS4Guard الأولي</h1>
+      <p class="auth-sub" data-i18n="setup_subtitle">تهيئة سريعة في 3 خطوات للبدء بدون إعدادات يدوية</p>
+
+      <div class="wizard-steps">
+        <span id="wiz-dot-1" class="wiz-dot active">1</span>
+        <span class="wiz-line"></span>
+        <span id="wiz-dot-2" class="wiz-dot">2</span>
+        <span class="wiz-line"></span>
+        <span id="wiz-dot-3" class="wiz-dot">3</span>
+      </div>
+
+      <div id="setup-err" class="err-box hidden"></div>
+
+      <!-- Step 1: Admin PIN -->
+      <div id="setup-step-1" class="setup-step">
+        <h2 class="setup-step-title" data-i18n="setup_step1_title">1. اختر رمز PIN للأدمن</h2>
+        <p class="muted" style="margin: 0 0 12px;" data-i18n="setup_step1_desc">يُستخدم هذا الرمز لحماية لوحة التحكم ومنع تعديل السياسات.</p>
+        <div class="form-row">
+          <label for="setup-pin" data-i18n="setup_pin_label">رمز PIN (4–32 خانة)</label>
+          <input id="setup-pin" class="input pin-input" type="password" inputmode="numeric" minlength="4" maxlength="32" placeholder="••••••">
+        </div>
+        <div class="form-row">
+          <label for="setup-pin-confirm" data-i18n="setup_pin_confirm">تأكيد رمز PIN</label>
+          <input id="setup-pin-confirm" class="input pin-input" type="password" inputmode="numeric" minlength="4" maxlength="32" placeholder="••••••">
+        </div>
+        <button id="setup-next-1" class="btn primary full" type="button" data-i18n="next_btn">التالي</button>
+      </div>
+
+      <!-- Step 2: Select Admin Accounts -->
+      <div id="setup-step-2" class="setup-step hidden">
+        <div class="card-head" style="margin-bottom: 6px;">
+          <h2 class="setup-step-title" data-i18n="setup_step2_title">2. اختر حساب الأدمن (معفى)</h2>
+          <button id="setup-refresh-users-btn" class="btn sm" type="button" data-i18n="refresh">تحديث</button>
+        </div>
+        <p class="muted" style="margin: 0 0 10px; text-align: start;" data-i18n="setup_step2_desc">حسابات الأدمن لا تخضع لأي قيود وقت أو حظر تطبيقات أبداً.</p>
+        <div id="setup-admin-list" class="app-list" style="margin-bottom: 14px;"></div>
+        <div class="btn-grid">
+          <button id="setup-back-2" class="btn" type="button" data-i18n="back_btn">السابق</button>
+          <button id="setup-next-2" class="btn primary" type="button" data-i18n="next_btn">التالي</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Select Managed Accounts -->
+      <div id="setup-step-3" class="setup-step hidden">
+        <h2 class="setup-step-title" data-i18n="setup_step3_title">3. اختر الحسابات المُدارة</h2>
+        <p class="muted" style="margin: 0 0 10px; text-align: start;" data-i18n="setup_step3_desc">اختر حسابات الأطفال أو الحسابات الخاضعة لحدود اللعب والفلترة (يمكنك تعديلها لاحقاً).</p>
+        <div id="setup-managed-list" class="app-list" style="margin-bottom: 14px;"></div>
+        <div class="btn-grid">
+          <button id="setup-back-3" class="btn" type="button" data-i18n="back_btn">السابق</button>
+          <button id="setup-finish-btn" class="btn primary" type="button" data-i18n="finish_setup">إنهاء وبدء التشغيل</button>
+        </div>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <button id="setup-lang-btn" class="btn sm" type="button">English</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Login / PIN Screen -->
+  <section id="auth-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <img src="/icon.svg" alt="PS4Guard" class="auth-logo">
+      <h1>PS4Guard</h1>
+      <p class="auth-sub" data-i18n="login_sub">أدخل رمز PIN الأدمن للتحكم بجهاز PS4</p>
+      <div id="auth-err" class="err-box hidden"></div>
+
+      <form id="login-form">
+        <input id="pin-input" class="input pin-input" type="password" inputmode="numeric"
+               autocomplete="current-password" maxlength="16" placeholder="••••••" required>
+        <div class="check-row" style="margin-bottom: 12px;">
+          <span class="muted" data-i18n="remember_device">تذكّر الجلسة على هذا الجهاز</span>
+          <label class="switch">
+            <input id="remember-check" type="checkbox" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+        <button id="login-btn" class="btn primary full" type="submit" data-i18n="login_btn">دخول</button>
+      </form>
+
+      <form id="rotate-pin-form" class="hidden" style="margin-top: 14px;">
+        <p class="err-box" data-i18n="must_rotate_pin">يجب تغيير الرمز الافتراضي (1234) قبل تعديل الإعدادات.</p>
+        <div class="form-row">
+          <label data-i18n="new_pin_label">الرمز الجديد (6 أرقام على الأقل)</label>
+          <input id="rotate-new-pin" class="input pin-input" type="password" inputmode="numeric" minlength="6" maxlength="16" required>
+        </div>
+        <button class="btn primary full" type="submit" data-i18n="save_new_pin">حفظ الرمز الجديد</button>
+      </form>
+
+      <div style="margin-top: 16px;">
+        <button id="auth-lang-btn" class="btn sm" type="button">English</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Control Panel Shell -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/icon.svg" alt="PS4Guard">
+        <div>
+          <div class="brand-title">PS4Guard</div>
+          <span id="conn-pill" class="conn-pill">
+            <span class="conn-dot"></span>
+            <span id="conn-text">...</span>
+          </span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="notif-nav-btn" class="btn sm" type="button" title="Notifications">🔔</button>
+        <button id="lang-btn" class="btn sm" type="button">EN</button>
+        <button id="logout-btn" class="btn sm danger" type="button" data-i18n="logout">خروج</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Multi-User Account Switcher Bar -->
+      <div id="account-switcher-wrap" class="switcher-bar">
+        <div id="account-pills" class="account-pills"></div>
+        <button id="manage-accounts-shortcut" class="btn sm" type="button" data-i18n="manage_accounts_btn">الحسابات</button>
+      </div>
+
+      <!-- Empty Managed Account Notice -->
+      <div id="no-managed-banner" class="card hidden" style="text-align: center;">
+        <p class="muted" style="margin: 0 0 10px;" data-i18n="no_managed_hint">لا توجد حسابات مُدارة حالياً. أضف حساباً مُداراً من تبويب الحسابات لبدء الرقابة.</p>
+        <button id="go-users-tab-btn" class="btn primary sm" type="button" data-i18n="open_users_tab">إدارة الحسابات</button>
+      </div>
+
+      <!-- TAB 1: Live Dashboard -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="live_status">الحالة المباشرة</h2>
+            <span id="phase-badge" class="badge">...</span>
+          </div>
+
+          <div class="hero-row">
+            <div>
+              <div class="muted" data-i18n="current_app">التطبيق المفتوح الآن</div>
+              <div id="fg-app-name" class="hero-app-name">—</div>
+              <div id="fg-app-id" class="mono">NPXS20001</div>
+            </div>
+            <div style="text-align: end;">
+              <div class="muted" data-i18n="console_user">المستخدم النشط على PS4</div>
+              <div id="console-user-label" style="font-weight: 700; margin-top: 2px;">—</div>
+            </div>
+          </div>
+
+          <!-- Quick Current App Timer -->
+          <div id="app-timer-panel" class="timer-panel hidden">
+            <div id="app-timer-active" class="timer-active hidden">
+              <div class="timer-active-row">
+                <div>
+                  <div class="timer-active-title">
+                    <span>⏱</span>
+                    <span id="app-timer-label">—</span>
+                  </div>
+                  <div id="app-timer-sub" class="muted"></div>
+                </div>
+                <div class="timer-active-right">
+                  <span id="app-timer-countdown" class="timer-clock">00:00</span>
+                  <button id="app-timer-cancel-btn" class="btn sm danger" type="button" data-i18n="cancel">إلغاء</button>
+                </div>
+              </div>
+              <div class="progress"><div id="app-timer-bar" class="progress-fill" style="width:0%"></div></div>
+            </div>
+
+            <div id="app-timer-picker" class="timer-picker hidden">
+              <div class="timer-picker-head">
+                <span class="muted" data-i18n="app_timer_title">مؤقت سريع للتطبيق المفتوح:</span>
+              </div>
+              <div class="timer-presets">
+                <button class="btn sm app-timer-preset" data-min="15" type="button">15m</button>
+                <button class="btn sm app-timer-preset" data-min="30" type="button">30m</button>
+                <button class="btn sm app-timer-preset" data-min="60" type="button">60m</button>
+                <form id="app-timer-custom-form" class="timer-custom">
+                  <input id="app-timer-min-input" class="input input-sm" type="number" min="1" max="1440" data-i18n-placeholder="mins_short" placeholder="دقائق">
+                  <button class="btn sm primary" type="submit" data-i18n="set_btn">تعيين</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-label" data-i18n="daily_usage">الاستهلاك اليومي</div>
+              <div id="daily-val" class="stat-val live-clock">—</div>
+              <div id="daily-rem" class="muted">—</div>
+              <div class="progress"><div id="daily-bar" class="progress-fill" style="width:0%"></div></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label" id="session-box-label" data-i18n="session_usage">الجلسة الحالية</div>
+              <div id="session-val" class="stat-val live-clock">—</div>
+              <div id="session-rem" class="muted">—</div>
+              <div class="progress"><div id="session-bar" class="progress-fill" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="quick_controls">التحكم الفوري</h2>
+            <button id="refresh-btn" class="btn sm" type="button" data-i18n="refresh">تحديث</button>
+          </div>
+          <div class="btn-grid">
+            <button id="terminate-btn" class="btn danger-solid" type="button" data-i18n="terminate_now">إغلاق التطبيق الآن</button>
+            <button id="lock-toggle-btn" class="btn danger" type="button" data-i18n="lock_account">قفل الحساب</button>
+            <button id="bonus-15-btn" class="btn success" type="button" data-i18n="bonus_15">+15 دقيقة</button>
+            <button id="bonus-30-btn" class="btn success" type="button" data-i18n="bonus_30">+30 دقيقة</button>
+          </div>
+
+          <!-- Scheduled Account Lock Timer -->
+          <div id="lock-timer-section" class="timer-panel">
+            <div id="lock-timer-active" class="timer-active hidden">
+              <div class="timer-active-row">
+                <div>
+                  <div class="timer-active-title">
+                    <span>🔒</span>
+                    <span data-i18n="lock_timer_active_label">قفل الحساب التلقائي بعد</span>
+                  </div>
+                </div>
+                <div class="timer-active-right">
+                  <span id="lock-timer-countdown" class="timer-clock warn-text">00:00</span>
+                  <button id="lock-timer-cancel-btn" class="btn sm danger" type="button" data-i18n="cancel">إلغاء</button>
+                </div>
+              </div>
+              <div class="progress"><div id="lock-timer-bar" class="progress-fill warn" style="width:0%"></div></div>
+            </div>
+
+            <div id="lock-timer-picker" class="timer-picker">
+              <div class="timer-picker-head">
+                <span class="muted" data-i18n="lock_timer_title">قفل الحساب بعد مدة:</span>
+              </div>
+              <div class="timer-presets">
+                <button class="btn sm lock-timer-preset" data-min="15" type="button">15m</button>
+                <button class="btn sm lock-timer-preset" data-min="30" type="button">30m</button>
+                <button class="btn sm lock-timer-preset" data-min="60" type="button">60m</button>
+                <form id="lock-timer-custom-form" class="timer-custom">
+                  <input id="lock-timer-min-input" class="input input-sm" type="number" min="1" max="1440" data-i18n-placeholder="mins_short" placeholder="دقائق">
+                  <button class="btn sm danger" type="submit" data-i18n="set_btn">تعيين</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Apps (Blacklist / Whitelist) -->
+      <section id="tab-apps" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="filter_mode_title">وضع فلترة التطبيقات</h2>
+            <span id="mode-badge" class="badge primary">Blacklist</span>
+          </div>
+
+          <div class="segmented">
+            <button id="mode-blacklist-btn" class="seg-btn active" type="button" data-i18n="blacklist_btn">القائمة السوداء (Blacklist)</button>
+            <button id="mode-whitelist-btn" class="seg-btn" type="button" data-i18n="whitelist_btn">القائمة البيضاء (Whitelist)</button>
+          </div>
+          <p id="mode-hint" class="mode-hint"></p>
+        </div>
+
+        <!-- Dedicated Web Browser Control -->
+        <div class="card">
+          <div class="app-item" style="background: transparent; border: none; padding: 0;">
+            <div class="app-info">
+              <div class="app-name" data-i18n="web_browser_name">متصفح الإنترنت (PS4 Browser)</div>
+              <div class="app-meta">
+                <span class="mono">NPXS20102</span>
+                <span id="browser-status-badge" class="badge">—</span>
+              </div>
+            </div>
+            <label class="switch danger-toggle" id="browser-switch-wrap">
+              <input id="browser-block-toggle" type="checkbox">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Installed Apps List -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="installed_apps">التطبيقات والألعاب المثبتة</h2>
+            <button id="refresh-apps-btn" class="btn sm" type="button" data-i18n="rescan">إعادة مسح</button>
+          </div>
+
+          <div id="apps-pending-bar" class="card hidden" style="margin:0 0 12px;padding:10px 12px;border-color:var(--primary);background:rgba(59,130,246,0.12);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <span id="apps-pending-text" class="muted" style="color:var(--text);font-size:13px;"></span>
+            <button id="apps-save-now-btn" class="btn sm primary" type="button" data-i18n="save_now_btn">حفظ الآن</button>
+          </div>
+
+          <input id="app-search" class="input" type="search" data-i18n-placeholder="search_apps" placeholder="ابحث بالاسم أو Title ID...">
+
+          <div class="chip-row">
+            <button class="chip active" data-filter="all" type="button" data-i18n="filter_all">الكل</button>
+            <button class="chip" data-filter="games" type="button" data-i18n="filter_games">ألعاب</button>
+            <button class="chip" data-filter="homebrew" type="button" data-i18n="filter_homebrew">هومبرو</button>
+            <button class="chip" data-filter="listed" type="button" data-i18n="filter_listed">في القائمة</button>
+          </div>
+
+          <div id="apps-list" class="app-list"></div>
+
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+            <div class="muted" style="margin-bottom: 6px;" data-i18n="manual_tid_label">إضافة Title ID يدوياً للقائمة النشطة:</div>
+            <form id="manual-app-form" class="inline-form">
+              <input id="manual-tid-input" class="input mono" type="text" maxlength="16" placeholder="CUSA12345">
+              <button class="btn primary" type="submit" data-i18n="add">إضافة</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Time, Schedule & Security -->
+      <section id="tab-time" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="time_limits_title">حدود اللعب والاستراحة</h2>
+          </div>
+          <form id="time-form">
+            <div class="form-row">
+              <div class="label-with-toggle">
+                <label for="daily-limit-min" data-i18n="daily_limit_min">الحد اليومي الكلي (بالدقائق)</label>
+                <label class="inline-check">
+                  <input id="daily-unlimited" type="checkbox">
+                  <span data-i18n="unlimited">غير محدود</span>
+                </label>
+              </div>
+              <input id="daily-limit-min" class="input" type="number" min="0" max="1440" required>
+            </div>
+            <div class="two-col">
+              <div class="form-row">
+                <div class="label-with-toggle">
+                  <label for="session-limit-min" data-i18n="session_limit_min">مدة الجلسة (دقيقة)</label>
+                  <label class="inline-check">
+                    <input id="session-unlimited" type="checkbox">
+                    <span data-i18n="unlimited">غير محدود</span>
+                  </label>
+                </div>
+                <input id="session-limit-min" class="input" type="number" min="0" max="1440" required>
+              </div>
+              <div class="form-row">
+                <label for="cooldown-min" data-i18n="cooldown_min">مدة البريك (دقيقة)</label>
+                <input id="cooldown-min" class="input" type="number" min="0" max="720" required>
+              </div>
+            </div>
+
+            <div style="margin: 14px 0 10px; padding-top: 12px; border-top: 1px solid var(--border);">
+              <div class="check-row">
+                <div>
+                  <div style="font-weight: 700;" data-i18n="fulltime_title">الوقت المفتوح (24/7 Full-Time)</div>
+                  <div class="muted" data-i18n="fulltime_sub">السماح باللعب طوال اليوم بدون قيود ساعات الجدول</div>
+                </div>
+                <label class="switch">
+                  <input id="fulltime-toggle" type="checkbox" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div id="schedule-window-box" class="schedule-window-box">
+                <div class="muted" id="tz-hint" style="margin-bottom: 6px;">UTC+3</div>
+                <div class="two-col">
+                  <div class="form-row">
+                    <label for="sched-start" data-i18n="sched_from">مسموح من</label>
+                    <input id="sched-start" class="input" type="time" value="08:00">
+                  </div>
+                  <div class="form-row">
+                    <label for="sched-end" data-i18n="sched_to">حتى الساعة</label>
+                    <input id="sched-end" class="input" type="time" value="22:00">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-grid">
+              <button class="btn primary" type="submit" data-i18n="save_time">حفظ الإعدادات</button>
+              <button id="sync-time-btn" class="btn" type="button" data-i18n="sync_clock">مزامنة ساعة PS4</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="security_title">الأمان والنظام</h2>
+          </div>
+          <form id="change-pin-form">
+            <div class="two-col">
+              <div class="form-row">
+                <label for="cur-pin" data-i18n="current_pin">الرمز الحالي</label>
+                <input id="cur-pin" class="input" type="password" inputmode="numeric" required>
+              </div>
+              <div class="form-row">
+                <label for="next-pin" data-i18n="new_pin">الرمز الجديد (6+ أرقام)</label>
+                <input id="next-pin" class="input" type="password" inputmode="numeric" minlength="6" required>
+              </div>
+            </div>
+            <button class="btn full" type="submit" data-i18n="change_pin_btn">تغيير رمز PIN</button>
+          </form>
+
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+            <button id="shutdown-btn" class="btn danger full" type="button" data-i18n="shutdown_daemon">إيقاف PS4Guard بشكل نظيف</button>
+          </div>
+        </div>
+
+        <div class="card about-card">
+          <div class="card-head" style="margin-bottom: 8px;">
+            <h2 class="card-title" data-i18n="about_title">حول التطبيق</h2>
+            <span class="badge primary mono">v1.0.0</span>
+          </div>
+          <p class="muted about-desc" data-i18n="about_desc">مشروع مفتوح المصدر (GNU GPLv3) للرقابة الأبوية وإدارة وقت اللعب على أجهزة PS4.</p>
+          <div class="about-links">
+            <a class="btn sm about-link" href="https://github.com/JoKeR-707/ps4guard" target="_blank" rel="noopener noreferrer" data-i18n="about_github">GitHub</a>
+            <a class="btn sm about-link" href="https://ko-fi.com/joker_707" target="_blank" rel="noopener noreferrer" data-i18n="about_kofi">دعم المشروع (Ko-fi)</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Users & Roles + Global Admin-Only Apps -->
+      <section id="tab-users" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="users_roles_title">حسابات PS4 والأدوار</h2>
+            <button id="refresh-users-btn" class="btn sm" type="button" data-i18n="refresh">تحديث</button>
+          </div>
+          <p class="muted" style="margin: 0 0 12px;" data-i18n="users_roles_desc">عيّن كل حساب على الجهاز كأدمن (معفى بالكامل) أو مُدار (خاضع للرقابة) أو غير مُعيّن.</p>
+          <div id="users-roles-list" class="app-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="global_block_title">تطبيقات مقصورة على الأدمن فقط</h2>
+          </div>
+          <p class="muted" style="margin: 0 0 10px;" data-i18n="global_block_desc">أي Title ID هنا (مثل تطبيق Companion PKG) يُحظر تلقائياً على جميع الحسابات المُدارة ويبقى مفتوحاً للأدمن دائماً.</p>
+          <div id="global-blocked-list" class="chip-row" style="margin-bottom: 12px;"></div>
+          <form id="global-block-form" class="inline-form">
+            <input id="global-block-input" class="input mono" type="text" maxlength="16" placeholder="PSGD00001">
+            <button class="btn danger" type="submit" data-i18n="add">إضافة</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: Activity / Audit Log -->
+      <section id="tab-activity" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="recent_activity">سجل الأحداث الأخير</h2>
+            <button id="refresh-audit-btn" class="btn sm" type="button" data-i18n="refresh">تحديث</button>
+          </div>
+          <div id="audit-list" class="audit-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: PS4 Smart Notifications Settings -->
+      <section id="tab-notifications" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="notif_title">إشعارات شاشة الـ PS4</h2>
+            <span id="notif-sys-lang-badge" class="badge primary">—</span>
+          </div>
+
+          <div class="check-row">
+            <div>
+              <div style="font-weight: 700;" data-i18n="notif_master_label">تفعيل إشعارات PS4</div>
+              <div class="muted" data-i18n="notif_master_desc">إظهار إشعارات فورية على شاشة التلفزيون عند التعديلات والتنبيهات</div>
+            </div>
+            <label class="switch">
+              <input id="notif-enabled" type="checkbox" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+            <div class="muted" style="margin-bottom: 8px;" data-i18n="notif_lang_label">لغة إشعارات الـ PS4:</div>
+            <div class="segmented three-col">
+              <button id="notif-lang-auto" class="seg-btn active" type="button" data-i18n="notif_lang_auto">تلقائي (النظام)</button>
+              <button id="notif-lang-ar" class="seg-btn" type="button">العربية</button>
+              <button id="notif-lang-en" class="seg-btn" type="button">English</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="notif-categories-card" class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="notif_cats_title">فئات الإشعارات</h2>
+          </div>
+
+          <div class="notif-list">
+            <div class="check-row notif-row">
+              <div>
+                <div class="notif-name" data-i18n="notif_cat_time">الوقت والمؤقتات</div>
+                <div class="muted" data-i18n="notif_cat_time_desc">تعيين وقت اللعب، إضافة +15د/+30د، مؤقت اللعبة ومؤقت القفل</div>
+              </div>
+              <label class="switch">
+                <input id="notif-time-updates" type="checkbox" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="check-row notif-row">
+              <div>
+                <div class="notif-name" data-i18n="notif_cat_apps">حظر وإتاحة الألعاب</div>
+                <div class="muted" data-i18n="notif_cat_apps_desc">إشعار باسم اللعبة الحقيقي مع تجميع التعديلات المتعددة لمنع الإزعاج</div>
+              </div>
+              <label class="switch">
+                <input id="notif-app-access" type="checkbox" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="check-row notif-row">
+              <div>
+                <div class="notif-name" data-i18n="notif_cat_roles">أدوار الحسابات</div>
+                <div class="muted" data-i18n="notif_cat_roles_desc">إشعار عند تعيين حساب كأدمن أو مُدار أو إزالة التقييد</div>
+              </div>
+              <label class="switch">
+                <input id="notif-account-roles" type="checkbox" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="check-row notif-row">
+              <div>
+                <div class="notif-name" data-i18n="notif_cat_pin">تغيير رمز PIN الأدمن</div>
+                <div class="muted" data-i18n="notif_cat_pin_desc">تنبيه أمني عند تغيير كلمة السر (لا يعرض الرمز نفسه أبداً)</div>
+              </div>
+              <label class="switch">
+                <input id="notif-security-pin" type="checkbox" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="check-row notif-row">
+              <div>
+                <div class="notif-name" data-i18n="notif_cat_critical">التنبيهات الحرجة</div>
+                <div class="muted" data-i18n="notif_cat_critical_desc">التحذير قبل الإغلاق بدقيقة، منع لعبة محظورة، وانتهاء البريك</div>
+              </div>
+              <label class="switch">
+                <input id="notif-critical-warnings" type="checkbox" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <button id="notif-test-btn" class="btn primary full" type="button" data-i18n="notif_test_btn">🔔 إرسال إشعار تجريبي للـ PS4</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="dashboard" type="button">
+        <span class="nav-ico">⚡</span>
+        <span data-i18n="nav_home">الرئيسية</span>
+      </button>
+      <button class="nav-btn" data-tab="apps" type="button">
+        <span class="nav-ico">🎮</span>
+        <span data-i18n="nav_apps">التطبيقات</span>
+      </button>
+      <button class="nav-btn" data-tab="time" type="button">
+        <span class="nav-ico">⏱</span>
+        <span data-i18n="nav_time">الوقت</span>
+      </button>
+      <button class="nav-btn" data-tab="users" type="button">
+        <span class="nav-ico">👥</span>
+        <span data-i18n="nav_users">الحسابات</span>
+      </button>
+      <button class="nav-btn" data-tab="activity" type="button">
+        <span class="nav-ico">📋</span>
+        <span data-i18n="nav_log">السجل</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

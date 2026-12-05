@@ -1,0 +1,39 @@
+# Isolated environment & downloaded toolchains/dependencies
+.env/
+
+# Build artifacts & compiled binaries
+build/
+build-*/
+daemon/build/
+daemon/build-ps4/
+daemon/build-*/
+plugin/build/
+companion/build/
+*.o
+*.a
+*.elf
+*.oelf
+*.prx
+*.bin
+*.pkg
+*.dmp
+*.sorbisdmp
+
+# Runtime / personal console secrets, configs, and logs
+auth.json
+policy.json
+state.json
+debug.log
+*.log
+*.token
+.env.*
+local_config.json
+
+# Editor / OS noise
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+__pycache__/
+*.pyc

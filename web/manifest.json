@@ -1,0 +1,19 @@
+{
+  "name": "PS4Guard Control Panel",
+  "short_name": "PS4Guard",
+  "description": "Local parental control and playtime manager for PS4",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

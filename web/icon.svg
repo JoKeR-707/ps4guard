@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M256 76 L402 132 V250 C402 344 338 416 256 444 C174 416 110 344 110 250 V132 Z"
+        fill="url(#shield)" stroke="#60a5fa" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M188 266 C188 232 214 214 256 214 C298 214 324 232 324 266 L336 306 C340 320 328 332 314 326 L286 312 H226 L198 326 C184 332 172 320 176 306 Z"
+        fill="#f8fafc"/>
+  <rect x="212" y="246" width="12" height="36" rx="4" fill="#1d4ed8"/>
+  <rect x="200" y="258" width="36" height="12" rx="4" fill="#1d4ed8"/>
+  <circle cx="292" cy="252" r="7" fill="#10b981"/>
+  <circle cx="308" cy="268" r="7" fill="#ef4444"/>
+  <circle cx="292" cy="284" r="7" fill="#3b82f6"/>
+  <circle cx="276" cy="268" r="7" fill="#f59e0b"/>
+</svg>
