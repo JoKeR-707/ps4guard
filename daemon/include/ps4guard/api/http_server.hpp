@@ -18,7 +18,7 @@ inline constexpr Seconds kClientIdleTimeoutSec = 5;
 
 using RequestHandler = std::function<HttpResponse(const HttpRequest&)>;
 
-// Single-threaded, non-blocking HTTP/1.1 server built directly on POSIX poll().
+// Single-threaded, non-blocking HTTP/1.1 server built on POSIX poll().
 // Designed for resource-constrained Orbis OS daemons: zero worker threads, bounded sockets,
 // strict 64 KB payload cap, idle timeout eviction, and Connection: close semantics.
 class HttpServer {

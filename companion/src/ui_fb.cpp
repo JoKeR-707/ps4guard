@@ -1049,7 +1049,7 @@ void FbUi::render(const CompanionStatus& st,
                     st.binloader_enabled ? kSuccessBorder : kDangerBorder,
                     st.binloader_enabled ? kSuccessLight : kDangerLight);
 
-    // Left Card 2: Status / feedback card
+    // Left Card 2: Status feedback and GoldHEN guidance
     const int info_y = ly + status_h + 24;
     const int info_h = 276;
     auto draw_feedback_card = [&](StatusKind kind, std::uint32_t bg, std::uint32_t bd,

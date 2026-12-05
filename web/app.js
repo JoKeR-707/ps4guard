@@ -87,7 +87,7 @@
       setup_subtitle: 'تهيئة سريعة في 3 خطوات للبدء بدون إعدادات يدوية',
       setup_step1_title: '1. اختر رمز PIN للأدمن',
       setup_step1_desc: 'يُستخدم هذا الرمز لحماية لوحة التحكم ومنع تعديل السياسات.',
-      setup_pin_label: 'رمز PIN (4–32 خانة)',
+      setup_pin_label: 'رمز PIN (4-32 خانة)',
       setup_pin_confirm: 'تأكيد رمز PIN',
       setup_step2_title: '2. اختر حساب الأدمن (معفى)',
       setup_step2_desc: 'حسابات الأدمن لا تخضع لأي قيود وقت أو حظر تطبيقات أبداً.',
@@ -253,7 +253,7 @@
       setup_subtitle: 'Quick 3-step onboarding with zero manual config files',
       setup_step1_title: '1. Choose Admin PIN',
       setup_step1_desc: 'Protects your control panel and prevents unauthorized policy changes.',
-      setup_pin_label: 'Admin PIN (4–32 chars)',
+      setup_pin_label: 'Admin PIN (4-32 chars)',
       setup_pin_confirm: 'Confirm Admin PIN',
       setup_step2_title: '2. Select Admin Account(s)',
       setup_step2_desc: 'Admin accounts are completely exempt from all time limits and app blocks.',
@@ -769,7 +769,7 @@
     $('lock-timer-section').classList.toggle('hidden', isLocked);
     $('lock-timer-active').classList.toggle('hidden', !hasLockTimer);
 
-    // Render H/M time counters
+    // Render H/M time snapshot
     renderTimersSnapshot();
   }
 
@@ -1338,7 +1338,7 @@
 
   function startPolling() {
     stopPolling();
-    // Poll status every 10 seconds while the tab is visible.
+    // Poll status every 10 seconds.
     state.pollTimer = setInterval(() => {
       if (document.visibilityState === 'visible' && state.token) {
         refreshStatusOnly();
